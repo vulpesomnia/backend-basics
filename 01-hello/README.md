@@ -1,5 +1,5 @@
-# Hello
-I ran the attached `hello.js` script with node with three different ways:
+# Hello.js
+I ran the attached `hello.js` script with node in three different ways:
 ```bash
 node hello.js
 node hello.js foo bar
