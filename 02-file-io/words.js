@@ -9,7 +9,7 @@ if (input.length !== 2) {
 }
 let words;
 try {
-    words = (await readFile(inputPath, 'utf8')).toLowerCase().match(/\p{L}+/gu) ?? [];
+    words = (await readFile(inputPath, 'utf8')).toLowerCase().match(/[\p{L}']+/gu) ?? [];
     const counts = new Map();
 
     let total = 0
