@@ -1,7 +1,7 @@
 Top 5 words by frequency
-sed : 22
-id : 16
-et : 16
-vitae : 14
-sit : 13
-Total word count: 1002
+sed : 25
+id : 17
+et : 17
+eget : 16
+vitae : 15
+Total word count: 1000
