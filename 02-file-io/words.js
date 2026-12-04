@@ -3,13 +3,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 const [inputPath, outputPath] = process.argv.slice(2);
 const input = process.argv.slice(2);
 
-if (input.length === 0) {
-    console.log("Usage: node words.js [Input path] [Output path]");
+if (input.length !== 2) {
+    console.error("Usage: node words.js [Input path] [Output path]");
     process.exit(1);
 }
 let words;
 try {
-    words = (await readFile(inputPath, 'utf8')).toLowerCase().match(/\p{L}+/gu);
+    words = (await readFile(inputPath, 'utf8')).toLowerCase().match(/\p{L}+/gu) ?? [];
     const counts = new Map();
 
     let total = 0
@@ -25,11 +25,10 @@ try {
         output += `${word} : ${count}\n`;
     });
     output += `Total word count: ${total}`
-
     await writeFile(outputPath, output);
 } catch (error) {
     if (error.code === "ENOENT") {
-        console.error(`File not found: ${inputPath}`);
+        console.error(`File not found: ${error.path}`);
     } else {
         console.error(error.message);
     }
