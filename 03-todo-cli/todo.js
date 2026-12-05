@@ -8,19 +8,16 @@ async function loadTodos() {
         return JSON.parse(await fs.readFile(TODOS_FILE, "utf8") || "[]");
     } catch (error) {
         if (error.code === "ENOENT") {
-            console.error("No 'todos.json' file found.");
+            return []
         }
-        console.error(error.message);
-        process.exit(1);
     }
 }
 async function saveTodos(todos) {
-        fs.writeFile(TODOS_FILE, JSON.stringify(todos), (err) => {
-            if (err) {
-                console.error(err.message);
-                process.exit(1);
-            }
-        });
+    try {
+        await fs.writeFile(TODOS_FILE, JSON.stringify(todos));
+    } catch (error) {
+
+    }
 }
 
 // Commands
@@ -92,12 +89,11 @@ switch (args[0]) {
         break;
     case "check":
         if (typeof parseInt(args[1]) == "number") {
-            removeTodo(todos, args[1]);
+            checkTodo(todos, args[1]);
         } else {
             console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
             process.exit(1);
         }
-        checkTodo(todos, args[1]);
         break;
     case "list":
         listTodos(todos);
@@ -107,4 +103,4 @@ switch (args[0]) {
         process.exit(1);
 }
 
-saveTodos(todos);
+await saveTodos(todos);
