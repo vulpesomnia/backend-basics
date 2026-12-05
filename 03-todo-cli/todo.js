@@ -30,6 +30,7 @@ async function saveTodos(todos) {
 
 // Commands
 function addTodo(todos, item) { 
+    if (!item?.trim()) throw new Error("Missing todo text");
     const nextId = Math.max(0, ...todos.map(todo => todo.id)) + 1;
     todos.push({ id: nextId, title: item, done: false});
 }
@@ -62,7 +63,6 @@ async function main() {
     const args = process.argv.slice(2);
     switch (args[0]) {
         case "add":
-            if (!item?.trim()) throw new Error("Missing todo text");
             addTodo(todos, args[1]);
             await saveTodos(todos);
             break;
