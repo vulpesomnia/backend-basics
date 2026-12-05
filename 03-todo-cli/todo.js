@@ -2,6 +2,17 @@ import fs from "node:fs/promises";
 
 const TODOS_FILE = "todos.json";
 
+const USAGE = "Usage: node todo.js add <text> | remove <integer> | check <integer> | list";
+
+function toIndex(todos, raw) {
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 1 || n > todos.length) {
+        throw new Error(`Invalid item number: ${raw}`);
+    }
+    return n - 1;
+}
+
+
 // To and from json
 async function loadTodos() { 
     try {
@@ -10,46 +21,26 @@ async function loadTodos() {
         if (error.code === "ENOENT") {
             return []
         }
+        throw error;
     }
 }
 async function saveTodos(todos) {
-    try {
-        await fs.writeFile(TODOS_FILE, JSON.stringify(todos));
-    } catch (error) {
-
-    }
+    await fs.writeFile(TODOS_FILE, JSON.stringify(todos, null, 2));
 }
 
 // Commands
-async function addTodo(todos, item) { 
+function addTodo(todos, item) { 
     const nextId = Math.max(0, ...todos.map(todo => todo.id)) + 1;
     todos.push({ id: nextId, title: item, done: false});
 }
 
-async function removeTodo(todos, index) { 
-    if (todos.length !== 0) {
-        if (todos.length < index || index < 1) {
-            console.error("Index out of bounds!");
-            process.exit(1);
-        }
-        todos.splice(index - 1, 1);
-    } else {
-        console.error("Todo list is empty!");
-        process.exit(1);
-    }
+function removeTodo(todos, raw) { 
+    todos.splice(toIndex(todos, raw), 1);
 }
 
-async function checkTodo(todos, index) { 
-    if (todos.length !== 0) {
-        if (todos.length < index || index < 1) {
-            console.error("Index out of bounds!");
-            process.exit(1);
-        }
-        todos[index - 1].done = !todos[index - 1].done;
-    } else {
-        console.error("Todo list is empty!");
-        process.exit(1);
-    }
+function checkTodo(todos, raw) { 
+    const index = toIndex(todos, raw);
+    todos[index].done = !todos[index].done;
 }
 
 function listTodos(todos) {
@@ -63,44 +54,31 @@ function listTodos(todos) {
     }
 }
 
-// Get data:
-let todos = await loadTodos();
-// Data format:
-// [{ "id": 1, "title": "Buy milk", "done": false }]
+async function main() {
+    // Get data:
+    let todos = await loadTodos();
 
-// Switch case for commands
-const args = process.argv.slice(2);
-switch (args[0]) {
-    case "add":
-        if (typeof args[1] == "string") {
+    // Switch case for commands
+    const args = process.argv.slice(2);
+    switch (args[0]) {
+        case "add":
             addTodo(todos, args[1]);
-        } else {
-            console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
-            process.exit(1);
-        }
-        break;
-    case "remove":
-        if (typeof parseInt(args[1]) == "number") {
+            break;
+        case "remove":
             removeTodo(todos, args[1]);
-        } else {
-            console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
-            process.exit(1);
-        }
-        break;
-    case "check":
-        if (typeof parseInt(args[1]) == "number") {
+            break;
+        case "check":
             checkTodo(todos, args[1]);
-        } else {
-            console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
+            break;
+        case "list":
+            listTodos(todos);
+            break;
+        default:
+            console.error(USAGE)
             process.exit(1);
-        }
-        break;
-    case "list":
-        listTodos(todos);
-        break;
-    default:
-        console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
-        process.exit(1);
+    }
+
+    await saveTodos(todos);
 }
 
-await saveTodos(todos);
+main().catch(err => { console.error(err.message); process.exit(1); });
