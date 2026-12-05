@@ -56,29 +56,30 @@ function listTodos(todos) {
 
 async function main() {
     // Get data:
-    let todos = await loadTodos();
+    const todos = await loadTodos();
 
     // Switch case for commands
     const args = process.argv.slice(2);
     switch (args[0]) {
         case "add":
+            if (!item?.trim()) throw new Error("Missing todo text");
             addTodo(todos, args[1]);
+            await saveTodos(todos);
             break;
         case "remove":
             removeTodo(todos, args[1]);
+            await saveTodos(todos);
             break;
         case "check":
             checkTodo(todos, args[1]);
+            await saveTodos(todos);
             break;
         case "list":
             listTodos(todos);
             break;
         default:
-            console.error(USAGE)
-            process.exit(1);
+            throw new Error(USAGE);
     }
-
-    await saveTodos(todos);
 }
 
 main().catch(err => { console.error(err.message); process.exit(1); });
