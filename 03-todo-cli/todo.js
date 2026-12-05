@@ -1,63 +1,110 @@
-import fs from "node:fs";
+import fs from "node:fs/promises";
 
 const TODOS_FILE = "todos.json";
 
 // To and from json
 async function loadTodos() { 
-    fs.readFile(TODOS_FILE, "utf8", (err, data) => {
-        if (err) {
-            console.error(err);
-            process.exit(1);
+    try {
+        return JSON.parse(await fs.readFile(TODOS_FILE, "utf8") || "[]");
+    } catch (error) {
+        if (error.code === "ENOENT") {
+            console.error("No 'todos.json' file found.");
         }
-        return JSON.parse(data ?? "[]");
-    });
-}
-async function saveTodos(todos) { 
-    fs.writeFile(TODOS_FILE, todos, (err) => {
-        if (err) {
-            console.error(err);
-            process.exit(1);
-        }
-    });
- }
-
-// Commands
-async function addTodo(todos, item) { }
-async function removeTodo(todos, item) { }
-async function checkTodo(todos, item) { }
-async function listTodos(todos) { }
-
-let todos;
-// Get data:
-try {
-    todos = await loadTodos();
-} catch (error) {
-    if (error.code === "ENOENT") {
-        console.error("No 'todos.json' file found.");
+        console.error(error.message);
         process.exit(1);
     }
 }
+async function saveTodos(todos) {
+        fs.writeFile(TODOS_FILE, JSON.stringify(todos), (err) => {
+            if (err) {
+                console.error(err.message);
+                process.exit(1);
+            }
+        });
+}
+
+// Commands
+async function addTodo(todos, item) { 
+    const nextId = Math.max(0, ...todos.map(todo => todo.id)) + 1;
+    todos.push({ id: nextId, title: item, done: false});
+}
+
+async function removeTodo(todos, index) { 
+    if (todos.length !== 0) {
+        if (todos.length < index || index < 1) {
+            console.error("Index out of bounds!");
+            process.exit(1);
+        }
+        todos.splice(index - 1, 1);
+    } else {
+        console.error("Todo list is empty!");
+        process.exit(1);
+    }
+}
+
+async function checkTodo(todos, index) { 
+    if (todos.length !== 0) {
+        if (todos.length < index || index < 1) {
+            console.error("Index out of bounds!");
+            process.exit(1);
+        }
+        todos[index - 1].done = !todos[index - 1].done;
+    } else {
+        console.error("Todo list is empty!");
+        process.exit(1);
+    }
+}
+
+function listTodos(todos) {
+    if (todos.length === 0) {
+        console.log("Todo list is empty.")
+    } else {
+        console.log("- Todo List -");
+        for (const [index, todo] of todos.entries()) {
+            console.log(`${index + 1} [${todo.done ? "X" : " "}] ${todo.title}`);
+        }
+    }
+}
+
+// Get data:
+let todos = await loadTodos();
 // Data format:
 // [{ "id": 1, "title": "Buy milk", "done": false }]
 
 // Switch case for commands
 const args = process.argv.slice(2);
-switch(args[0]) {
+switch (args[0]) {
     case "add":
-        try {
+        if (typeof args[1] == "string") {
             addTodo(todos, args[1]);
-        } catch (error) {
-            console.error(error);
+        } else {
+            console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
             process.exit(1);
         }
         break;
     case "remove":
+        if (typeof parseInt(args[1]) == "number") {
+            removeTodo(todos, args[1]);
+        } else {
+            console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
+            process.exit(1);
+        }
         break;
-    case "done":
+    case "check":
+        if (typeof parseInt(args[1]) == "number") {
+            removeTodo(todos, args[1]);
+        } else {
+            console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
+            process.exit(1);
+        }
+        checkTodo(todos, args[1]);
         break;
     case "list":
+        listTodos(todos);
         break;
     default:
-        console.error("Usage: node todo.js [add/remove/done/list] [string/number]")
+        console.error("Usage: node todo.js [add/remove/check/list] [string/number]")
         process.exit(1);
 }
+
+saveTodos(todos);
