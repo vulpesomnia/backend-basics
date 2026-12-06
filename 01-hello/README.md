@@ -1,21 +1,25 @@
 # Hello.js
-I ran the attached `hello.js` script with node in three different ways:
+A script for printing command-line arguments and the `PORT` environment variable.  
+
+The script uses `process` for referring to command-line arguments (`process.argv`) and environment variables (`process.env`). Arguments change what the program does while environment variables are set by whatever starts the program (a shell, Docker, a cloud platform). The first two entries in `process.argv` are the path to the node binary and the path to the script so they are removed using `slice(2)` since they are not needed for argument parsing.
+
+## Usage
 ```bash
-node hello.js
-node hello.js foo bar
-PORT=3000 node hello.js
+[PORT=<number>] node hello.js [arguments]
 ```
-The results were:
-```bash
-# First command:
+### Examples
+```text
+$ node hello.js # no arguments
 args:  []
 PORT env:  (not set)
-# Second command:
+$ node hello.js foo bar # some arguments
 args:  [ 'foo', 'bar' ]
 PORT env:  (not set)
-# Third command:
+$ PORT=3000 node hello.js # environment variable usage
 args:  []
 PORT env:  3000
 ```
 
-The script is able to reference environment variables such as `PORT` and `argv` gives command arguments which are read in the script. The first two entries in `argv` are the path to the node binary and the path to the script so they are sliced.
+## What I learned
+- Obtaining command-line arguments using `process.argv` while also removing unnecessary parts of the command.
+- Environment variables exist so that the process can be run on different platforms with different settings without changing any code.
