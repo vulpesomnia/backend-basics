@@ -41,13 +41,15 @@ http.createServer(async (req, res) => {
                 let newTodo;
                 try {
                     const data = JSON.parse(await parseRequest(req));
+                    if (typeof data?.title !== "string" || !data.title.trim()) {
+                        throw new Error("Body must be JSON with a non-empty string 'title'.");
+                    }
                     newTodo = addTodo(todos, data.title);
                 } catch (error) {
                     return send(res, 400, error.message, { "Content-Type": "text/plain" });
                 }
                 await saveTodos(todos);
                 return send(res, 201, JSON.stringify(newTodo), { "Content-Type": "application/json" });
-
             } else {
                 return send(res, 405, "Not allowed", { "Allow": "GET, POST", "Content-Type": "text/plain" });
             }
