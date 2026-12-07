@@ -1,0 +1,20 @@
+{
+  "name": "04-http-server",
+  "version": "1.0.0",
+  "description": "An HTTP server built on Node's `node:http` module. The server implements an API for managing todos.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}
