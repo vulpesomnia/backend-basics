@@ -79,7 +79,6 @@ async function saveTodos(todos) {
 }
 
 function addTodo(todos, item) { 
-    if (!item?.trim()) throw new Error("Missing todo text");
     const nextId = Math.max(0, ...todos.map(todo => todo.id)) + 1;
     const newTodo = { id: nextId, title: item, done: false};
     todos.push(newTodo);
